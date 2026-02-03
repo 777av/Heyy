@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport"
+  content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+
+<title>Will you be my Valentine?</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+  --bg1: #ffd6e7;
+  --bg2: #ffeef6;
+  --card: #ffffffee;
+  --yes: #ff3b7a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+  font-family: system-ui, sans-serif;
+  overflow: hidden;
+  padding: 12px;
+}
+
+#confettiCanvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  padding: 20px 16px 26px;
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(0,0,0,.15);
+}
+
+.art {
+  width: 220px;
+  margin: 0 auto 8px;
+  display: block;
+}
+
+h1 {
+  font-size: 26px;
+  margin: 12px 0 18px;
+}
+
+.button-zone {
+  position: relative;
+  width: 100%;
+  height: 190px;
+  touch-action: none;
+}
+
+button {
+  position: absolute;
+  padding: 18px 30px;
+  font-size: 20px;
+  font-weight: 800;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(0,0,0,.18);
+  transition: transform .15s ease;
+}
+
+#yesBtn {
+  left: 10%;
+  top: 50%;
+  transform: translateY(-50%) scale(1);
+  background: var(--yes);
+  color: #fff;
+}
+
+#noBtn {
+  left: 55%;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #e5e7eb;
+}
+
+.hint {
+  margin-top: 12px;
+  font-size: 13px;
+  opacity: .7;
+}
+
+/* RESULT */
+.result {
+  display: none;
+  margin-top: 18px;
+  animation: pop .4s ease;
+}
+
+.result h2 {
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+
+.gift-text {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 6px 0 12px;
+}
+
+.octopus {
+  width: 320px;   /* BIG OCTOPUS */
+  max-width: 90%;
+  animation: float 2.5s ease-in-out infinite;
+}
+
+@keyframes pop {
+  from { transform: scale(.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<!-- 🎵 BACKGROUND MUSIC -->
+<audio id="bgMusic" loop>
+  <source src="">
+</audio>
+
+<main class="card">
+
+<!-- Cute animal -->
+<svg class="art" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fur" x1="0" x2="1">
+      <stop offset="0" stop-color="#f7c7a1"/>
+      <stop offset="1" stop-color="#f2a97b"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" x2="1">
+      <stop offset="0" stop-color="#ff4d7d"/>
+      <stop offset="1" stop-color="#ff1f68"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M250 50 C250 33 270 25 282 38
+           C294 25 314 33 314 50
+           C314 78 282 92 282 106
+           C282 92 250 78 250 50Z"
+        fill="url(#heart)"/>
+
+  <path d="M90 120 C90 70 140 40 190 60
+           C240 40 290 70 290 120
+           C290 180 240 210 190 210
+           C140 210 90 180 90 120Z"
+        fill="url(#fur)"/>
+
+  <circle cx="160" cy="130" r="8"/>
+  <circle cx="220" cy="130" r="8"/>
+</svg>
+
+<h1>Femyyy, will you be my Valentine? 💖</h1>
+
+<section class="button-zone" id="zone">
+  <button id="yesBtn">Yes</button>
+  <button id="noBtn">No</button>
+</section>
+
+<div class="hint" id="hint">Try tapping “No” 😈</div>
+
+<section class="result" id="result">
+  <h2>YAY!!! 🎉</h2>
+  <div class="gift-text">
+    Here is a gift for you>> <br> OCTOPUS 🐙
+  </div>
+  <img class="octopus"
+    src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExbXM4Y3NqYWo3aGtmYWVkcnRncWE5bzV6cjJhb3dpdWFobml4Zm16dSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/BWD3CtcudWL28/giphy.gif"
+    alt="Big Octopus Gift">
+</section>
+
+</main>
+
+<script>
+const zone = document.getElementById("zone");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const result = document.getElementById("result");
+const hint = document.getElementById("hint");
+const music = document.getElementById("bgMusic");
+
+const confettiInstance = confetti.create(
+  document.getElementById("confettiCanvas"),
+  { resize: true }
+);
+
+/* 🎵 Start music on first touch */
+document.body.addEventListener("pointerdown", () => {
+  music.play().catch(()=>{});
+}, { once:true });
+
+/* NO button texts */
+const noTexts = [
+  "ath entha femyy😩",
+  "Oh really?",
+  "Still no?",
+  "Come on🥺",
+  "Nee Breaking my heart 💔",
+  "Okay last chance 😅",
+ "Okay last chance femyy😅",
+ "Okay last femyy😅",
+ "ennalum femyy😅"
+];
+
+let noCount = 0;
+let yesScale = 1;
+
+/* Move NO + grow YES */
+function moveNo() {
+  const z = zone.getBoundingClientRect();
+  const b = noBtn.getBoundingClientRect();
+
+  noBtn.style.left =
+    Math.random() * (z.width - b.width) + "px";
+  noBtn.style.top =
+    Math.random() * (z.height - b.height) + "px";
+
+  noBtn.textContent =
+    noTexts[Math.min(noCount, noTexts.length - 1)];
+
+  // 🔥 YES gets bigger every NO
+  yesScale = Math.min(3, yesScale + 0.18);
+  yesBtn.style.transform =
+    `translateY(-50%) scale(${yesScale})`;
+
+  noCount++;
+}
+
+zone.addEventListener("pointerdown", e => {
+  const b = noBtn.getBoundingClientRect();
+  const d = Math.hypot(
+    (b.left + b.width/2) - e.clientX,
+    (b.top + b.height/2) - e.clientY
+  );
+  if (d < 160) moveNo();
+});
+
+noBtn.addEventListener("click", e => e.preventDefault());
+
+/* YES CLICK */
+yesBtn.addEventListener("click", () => {
+  zone.style.display = "none";
+  hint.style.display = "none";
+  result.style.display = "block";
+
+  confettiInstance({
+    particleCount: 350,
+    spread: 160,
+    startVelocity: 65,
+    origin: { x: 0.5, y: 0.6 }
+  });
+});
+</script>
+
+</body>
+</html>
